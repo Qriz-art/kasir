@@ -1,0 +1,6 @@
+{
+  "name": "KasirKita",
+  "description": "Aplikasi kasir ramah pemula untuk mengelola transaksi penjualan, stok barang masuk dan sisa real-time, laporan keuangan otomatis, nama toko kustom, serta cetak struk via Bluetooth.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

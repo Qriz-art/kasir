@@ -1,0 +1,94 @@
+{
+  "entities": {
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Custom store identity and receipt configuration owned by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "storeName": { "type": "string", "description": "Store display name printed on receipts and headers." },
+        "storeAddress": { "type": "string", "description": "Optional store street address." },
+        "storePhone": { "type": "string", "description": "Optional store phone or WhatsApp number." },
+        "receiptFooter": { "type": "string", "description": "Optional thank-you note on printed receipts." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "storeName", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Retail product with real-time stock count, purchase cost, and selling price.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Product name." },
+        "category": { "type": "string", "description": "Product category label." },
+        "unit": { "type": "string", "description": "Stock unit such as pcs, botol, kg, porsi." },
+        "costPrice": { "type": "integer", "description": "Purchase/COGS unit cost in IDR." },
+        "sellPrice": { "type": "integer", "description": "Retail selling price per unit in IDR." },
+        "stock": { "type": "integer", "description": "Real-time remaining stock quantity." },
+        "minStock": { "type": "integer", "description": "Low-stock alert threshold." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "name", "category", "unit", "costPrice", "sellPrice", "stock", "minStock", "createdAt", "updatedAt"]
+    },
+    "SaleTransaction": {
+      "title": "SaleTransaction",
+      "description": "Completed point-of-sale checkout transaction with accurate COGS and profit snapshot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "invoiceNumber": { "type": "string", "description": "Readable receipt number." },
+        "storeNameSnapshot": { "type": "string", "description": "Store name at time of transaction." },
+        "items": { "type": "array", "description": "Line items sold (1 to 50 entries)." },
+        "totalAmount": { "type": "integer", "description": "Total revenue in IDR." },
+        "totalCost": { "type": "integer", "description": "Total COGS in IDR." },
+        "profit": { "type": "integer", "description": "Net gross profit (totalAmount - totalCost) in IDR." },
+        "paymentMethod": { "type": "string", "enum": ["TUNAI", "QRIS", "TRANSFER"], "description": "Payment channel used." },
+        "amountPaid": { "type": "integer", "description": "Customer tendered amount in IDR." },
+        "changeAmount": { "type": "integer", "description": "Change returned to customer in IDR." },
+        "customerName": { "type": "string", "description": "Optional customer name or note." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "invoiceNumber", "storeNameSnapshot", "items", "totalAmount", "totalCost", "profit", "paymentMethod", "amountPaid", "changeAmount", "createdAt", "updatedAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Real-time inventory movement log for incoming restocks, sales deductions, and adjustments.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "productId": { "type": "string", "description": "Referenced product document ID." },
+        "productName": { "type": "string", "description": "Product name snapshot." },
+        "movementType": { "type": "string", "enum": ["IN", "OUT", "ADJUST"], "description": "Movement type." },
+        "quantityDelta": { "type": "integer", "description": "Signed quantity change." },
+        "stockAfter": { "type": "integer", "description": "Remaining stock after movement." },
+        "unitCost": { "type": "integer", "description": "Unit purchase cost at movement time in IDR." },
+        "note": { "type": "string", "description": "Optional supplier or reason note." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "productId", "productName", "movementType", "quantityDelta", "stockAfter", "unitCost", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/store_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Per-user customizable store name, address, phone, and receipt footer."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Per-user product catalog with real-time stock levels."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/SaleTransaction" },
+      "description": "Per-user immutable POS sales ledger for automatic financial reports."
+    },
+    "/users/{userId}/stock_movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Per-user inventory incoming/outgoing audit log."
+    }
+  }
+}
